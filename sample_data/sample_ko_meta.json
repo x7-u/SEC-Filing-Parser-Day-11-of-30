@@ -1,0 +1,17 @@
+{
+  "ticker": "KO",
+  "cik": 21344,
+  "company_name": "The Coca-Cola Company",
+  "form": "10-K",
+  "fiscal_year": 2024,
+  "fiscal_year_end": "1231",
+  "filing": {
+    "accession_number": "0000021344-24-000789",
+    "form": "10-K",
+    "filing_date": "2025-02-20",
+    "report_date": "2024-12-31",
+    "primary_document": "ko-20241231.htm",
+    "primary_doc_description": "10-K (Annual report)",
+    "is_xbrl": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "ticker": "MSFT",
+  "cik": 789019,
+  "company_name": "Microsoft Corporation",
+  "form": "10-K",
+  "fiscal_year": 2024,
+  "fiscal_year_end": "0630",
+  "filing": {
+    "accession_number": "0001564590-24-000456",
+    "form": "10-K",
+    "filing_date": "2024-07-30",
+    "report_date": "2024-06-30",
+    "primary_document": "msft-20240630.htm",
+    "primary_doc_description": "10-K (Annual report)",
+    "is_xbrl": true
+  }
+}

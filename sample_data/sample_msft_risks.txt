@@ -1,0 +1,33 @@
+Item 1A. Risk Factors
+
+You should carefully consider the risks and uncertainties described below, together with all of the other information in this Annual Report on Form 10-K, including our consolidated financial statements and the related notes thereto. The risks and uncertainties described below are not the only ones we face. Additional risks and uncertainties not currently known to us, or that we currently deem to be immaterial, also may materially adversely affect us.
+
+Macroeconomic conditions could adversely affect demand for our products and services. A weakening of consumer spending, persistent inflation, foreign exchange volatility, and recessionary pressures in our key markets have historically reduced unit volumes, compressed gross margin, and pressured operating cash flow. We expect these dynamics to continue in fiscal 2025 and beyond.
+
+Our results depend on the timely development and successful commercialisation of new products. Our research and development pipeline is concentrated in a small number of platform initiatives, and a delay or quality problem in any one of them could materially impact net revenue and gross profit in the period of release.
+
+We rely on a small number of contract manufacturers and component suppliers concentrated in East Asia. Geopolitical tension, trade restrictions, semiconductor supply constraints, freight and logistics disruptions, or labour disputes at these manufacturing partners could disrupt our ability to ship products to customers on schedule.
+
+We are subject to extensive and evolving privacy and data protection regulations across the United States, the European Union, the United Kingdom, China and other jurisdictions. New laws and regulatory enforcement actions could impose substantial additional compliance costs, restrict our ability to offer certain services, and expose us to fines, injunctions, and reputational damage.
+
+Cybersecurity incidents and unauthorised access to our networks, systems, or customer data could result in business interruption, intellectual-property loss, regulatory penalties, and litigation. We have invested heavily in detection and response, but the threat landscape continues to evolve faster than industry-wide controls.
+
+We face significant and intensifying competition across all of our segments. Competitors may consolidate, integrate vertically, undercut our pricing, or release functionally similar products faster than we can update ours, which could erode our market share and pricing power.
+
+A material portion of our revenue is generated outside the United States, including in regions exposed to political instability, currency controls, sanctions regimes, and changing tax law. Adverse developments in any of these regions could reduce reported revenue and complicate cash repatriation.
+
+We depend on a relatively small number of large channel partners and distributors for a significant share of our sales. The loss of one or more of these partners, or a deterioration in their financial condition, would have a material adverse effect on our quarterly results.
+
+We are subject to litigation and regulatory inquiries in the ordinary course of business. The outcome of pending matters cannot be predicted with certainty, and adverse rulings or settlements could exceed established reserves and affect future liquidity.
+
+Our brand and reputation are valuable assets. Negative publicity arising from product quality issues, social media campaigns, environmental concerns, or controversies surrounding our business practices could weaken consumer trust and reduce demand for our products.
+
+Climate change and the transition to a lower-carbon economy could increase our operating costs through carbon pricing, energy levies, and physical disruption to our facilities. We have committed to net-zero greenhouse-gas targets, and failure to meet them could harm our reputation with investors and customers.
+
+We rely on the recruitment and retention of highly skilled engineering, design, and operations personnel. The market for talent in these disciplines remains tight, and a sustained increase in compensation or attrition could pressure margins.
+
+Our financial performance depends on the continued operation of complex information systems. A material outage in our enterprise resource planning or order-management systems would impair our ability to invoice customers, manage inventory, and report financial results on a timely basis.
+
+We have material indebtedness with covenants that restrict our operating and financing flexibility. A downgrade in our credit rating, an increase in benchmark interest rates, or breach of a covenant could constrain our ability to refinance or to pursue strategic transactions.
+
+Tax law changes, transfer-pricing audits, and the introduction of new minimum-tax frameworks (including the OECD Pillar Two regime) could materially increase our effective tax rate and affect deferred tax positions.

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Filed. The 10-K Readout.</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- Top dateline strip -->
+<div class="dateline">
+  <span class="dateline-edition">Edition &numero; 11</span>
+  <span class="dateline-tag">A 10-K Readout</span>
+  <span class="dateline-date" id="dateline-date"></span>
+  <span class="dateline-status">
+    {% if env_key_ok %}
+      <span class="ds-on">deepseek live</span>
+    {% else %}
+      <span class="ds-off">deepseek key absent, fallback only</span>
+    {% endif %}
+  </span>
+</div>
+
+<!-- Newspaper masthead -->
+<header class="masthead">
+  <div class="masthead-rule"></div>
+  <h1 class="masthead-title">Filed.</h1>
+  <p class="masthead-subtitle">An SEC EDGAR readout: financials parsed, risks ranked.</p>
+  <div class="masthead-rule"></div>
+</header>
+
+<!-- Compose: ticker form + sample chips -->
+<section class="compose">
+  <form id="run-form" autocomplete="off">
+    <label class="lookup-field">
+      <span class="lookup-lab">Ticker or CIK</span>
+      <input type="text" id="ticker-input" name="ticker" placeholder="AAPL, MSFT, 320193" maxlength="40" />
+    </label>
+    <label class="lookup-field lookup-field-narrow">
+      <span class="lookup-lab">Form</span>
+      <select id="form-select">
+        <option value="10-K">10-K (annual)</option>
+        <option value="10-Q">10-Q (quarterly)</option>
+      </select>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="skip-ai" />
+      <span class="toggle-text">Deterministic only</span>
+    </label>
+    <button type="submit" id="run-btn" class="btn-go">Read filing</button>
+  </form>
+  <div class="sample-row">
+    <span class="sample-label">Or read a bundled filing:</span>
+    {% for s in samples %}
+      <button type="button" class="chip" data-sample="{{ s.id }}">{{ s.id|upper }} &mdash; {{ s.label }}</button>
+    {% endfor %}
+  </div>
+  <div id="run-status" class="run-status" aria-live="polite"></div>
+</section>
+
+<!-- Empty state -->
+<main class="page" id="page">
+
+  <section id="empty-state" class="empty">
+    <div class="empty-leader">
+      <p class="empty-eyebrow">Day 11 of 30</p>
+      <h2 class="empty-headline">An SEC filing, parsed and read.</h2>
+      <p class="empty-stand">
+        Type a ticker. The console fetches the most recent 10-K from
+        EDGAR, parses every reported XBRL line item across the last
+        five fiscal years, and asks DeepSeek V4 to pick the five most
+        material and most specific risks from the Risk Factors section.
+        Each AI flag carries a verbatim citation back to the filing,
+        so nothing is invented.
+      </p>
+    </div>
+    <aside class="empty-sidebar">
+      <h3 class="empty-side-h">In this issue</h3>
+      <ol class="empty-list">
+        <li>Lookup the company on EDGAR (ticker &rarr; CIK)</li>
+        <li>Pull XBRL company facts, parse 5 years of statements</li>
+        <li>Compute the textbook ratio set (margins, ROE, FCF)</li>
+        <li>Extract Item 1A. Risk Factors from the 10-K HTML</li>
+        <li>One DeepSeek V4 call ranks the risks with citations</li>
+      </ol>
+    </aside>
+  </section>
+
+  <section id="result" hidden>
+
+    <!-- Story headline -->
+    <article class="story">
+      <header class="story-head">
+        <p class="story-eyebrow" id="story-eyebrow">Filed</p>
+        <h2 class="story-headline" id="story-headline">Company name</h2>
+        <p class="story-byline" id="story-byline">Fiscal year, filed date, form</p>
+      </header>
+
+      <!-- Headline KPIs in a newspaper-frieze -->
+      <div class="frieze">
+        <div class="frieze-cell">
+          <div class="frieze-lab">Revenue</div>
+          <div class="frieze-val" id="kpi-revenue">&mdash;</div>
+          <div class="frieze-sub" id="kpi-revenue-yoy">&nbsp;</div>
+        </div>
+        <div class="frieze-cell">
+          <div class="frieze-lab">Net income</div>
+          <div class="frieze-val" id="kpi-net-income">&mdash;</div>
+          <div class="frieze-sub" id="kpi-net-income-yoy">&nbsp;</div>
+        </div>
+        <div class="frieze-cell">
+          <div class="frieze-lab">Operating cash flow</div>
+          <div class="frieze-val" id="kpi-ocf">&mdash;</div>
+          <div class="frieze-sub" id="kpi-ocf-yoy">&nbsp;</div>
+        </div>
+        <div class="frieze-cell">
+          <div class="frieze-lab">Free cash flow</div>
+          <div class="frieze-val" id="kpi-fcf">&mdash;</div>
+          <div class="frieze-sub" id="kpi-fcf-margin">&nbsp;</div>
+        </div>
+        <div class="frieze-cell">
+          <div class="frieze-lab">Net margin</div>
+          <div class="frieze-val" id="kpi-net-margin">&mdash;</div>
+          <div class="frieze-sub" id="kpi-roe">&nbsp;</div>
+        </div>
+        <div class="frieze-cell">
+          <div class="frieze-lab">Risks flagged</div>
+          <div class="frieze-val" id="kpi-risks">0</div>
+          <div class="frieze-sub" id="kpi-risk-source">&nbsp;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Warnings -->
+    <div id="warnings-card" class="bar-warning" hidden>
+      <strong>Parser notes.</strong>
+      <ul id="warnings-list"></ul>
+    </div>
+
+    <!-- Risk briefing as the front-page feature -->
+    <section class="feature-block">
+      <header class="feature-head">
+        <p class="feature-eyebrow">The risk briefing</p>
+        <h3 class="feature-title">Five material risks the filing names</h3>
+      </header>
+      <p class="pull-quote" id="ai-summary"></p>
+      <ol id="ai-rankings" class="risk-list"></ol>
+      <p class="feature-meta" id="ai-meta">&nbsp;</p>
+    </section>
+
+    <!-- Financials block: income statement table -->
+    <section class="biz-block">
+      <header class="biz-head">
+        <p class="biz-eyebrow">Business pages</p>
+        <h3 class="biz-title">Income statement, multi-year</h3>
+      </header>
+      <div class="table-wrap">
+        <table class="biz" id="income-table">
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th class="num" colspan="5" id="income-fy-band">&nbsp;</th>
+            </tr>
+            <tr id="income-fy-row"></tr>
+          </thead>
+          <tbody id="income-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Balance sheet -->
+    <section class="biz-block">
+      <header class="biz-head">
+        <p class="biz-eyebrow">Business pages</p>
+        <h3 class="biz-title">Balance sheet</h3>
+      </header>
+      <div class="table-wrap">
+        <table class="biz" id="balance-table">
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th class="num" colspan="5" id="balance-fy-band">&nbsp;</th>
+            </tr>
+            <tr id="balance-fy-row"></tr>
+          </thead>
+          <tbody id="balance-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cash flow -->
+    <section class="biz-block">
+      <header class="biz-head">
+        <p class="biz-eyebrow">Business pages</p>
+        <h3 class="biz-title">Cash flow</h3>
+      </header>
+      <div class="table-wrap">
+        <table class="biz" id="cash-table">
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th class="num" colspan="5" id="cash-fy-band">&nbsp;</th>
+            </tr>
+            <tr id="cash-fy-row"></tr>
+          </thead>
+          <tbody id="cash-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Ratios -->
+    <section class="biz-block">
+      <header class="biz-head">
+        <p class="biz-eyebrow">Business pages</p>
+        <h3 class="biz-title">Key ratios</h3>
+      </header>
+      <div class="table-wrap">
+        <table class="biz" id="ratios-table">
+          <thead>
+            <tr>
+              <th>Ratio</th>
+              <th class="num" colspan="5" id="ratios-fy-band">&nbsp;</th>
+            </tr>
+            <tr id="ratios-fy-row"></tr>
+          </thead>
+          <tbody id="ratios-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Verbatim risk paragraphs -->
+    <section class="biz-block">
+      <details>
+        <summary class="biz-summary">
+          <p class="biz-eyebrow">Appendix</p>
+          <h3 class="biz-title">Risk Factors, verbatim from the filing</h3>
+          <span class="muted-line">Click to expand</span>
+        </summary>
+        <input type="text" id="risk-filter" class="filter-input" placeholder="Filter paragraphs by keyword..." />
+        <ol id="risk-verbatim" class="verbatim-list"></ol>
+      </details>
+    </section>
+
+    <!-- Downloads -->
+    <section class="biz-block downloads">
+      <header class="biz-head">
+        <p class="biz-eyebrow">Take-aways</p>
+        <h3 class="biz-title">Downloads</h3>
+      </header>
+      <div class="dl-row">
+        <button type="button" id="export-btn" class="btn-secondary">Generate Excel + CSVs</button>
+        <a id="dl-xlsx" class="dl-btn" hidden>Workbook</a>
+        <a id="dl-fincsv" class="dl-btn" hidden>Financials</a>
+        <a id="dl-ratcsv" class="dl-btn" hidden>Ratios</a>
+        <a id="dl-rkscsv" class="dl-btn" hidden>Risks</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="colophon">
+  <p>Local only, on 127.0.0.1:1011. EDGAR fetches use a real User-Agent and a 10-req/sec rate limit. The AI sees lead sentences only, with verbatim citations validated against the filing source text.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
